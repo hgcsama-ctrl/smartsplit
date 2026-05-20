@@ -1,0 +1,6 @@
+# Proxy MiniMax + Qwen APIs to dodge browser CORS in production.
+/minimax-api/*  https://api.minimax.io/:splat  200
+/qwen-api/*     https://dashscope.aliyuncs.com/compatible-mode/:splat  200
+
+# SPA fallback — every route serves index.html so React Router can pick it up.
+/*  /index.html  200

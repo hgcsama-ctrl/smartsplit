@@ -1,0 +1,22 @@
+# Netlify build config — used when Netlify connects to the GitHub repo
+# and runs the build on their CI. Set env vars in the Netlify dashboard:
+#   Site settings → Environment variables
+# Required:
+#   VITE_QWEN_KEY     — DashScope API key
+#   VITE_MINIMAX_KEY  — MiniMax API key (fallback)
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA fallback + MiniMax/Qwen proxies. Mirrors public/_redirects so dev and
+# prod behave the same. The _redirects file is the canonical source though —
+# keep both in sync if you ever change a route.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
