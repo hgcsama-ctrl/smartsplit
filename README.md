@@ -1,5 +1,9 @@
 # SmartSplit
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/382b9c83-c7b1-40cb-98a5-2b0c3a78b491/deploy-status)](https://app.netlify.com/projects/smartsplit-demo/deploys)
+[![Live demo](https://img.shields.io/badge/demo-smartsplit--demo.netlify.app-02C39A?logo=netlify)](https://smartsplit-demo.netlify.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-FFB000.svg)](#license)
+
 > Snap the receipt. Keep the memory.
 
 Mobile-first React SPA. One photo → AI-parsed items → per-item × per-person split → settled tab pinned to a place.
