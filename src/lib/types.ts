@@ -1,9 +1,22 @@
 export type ID = string;
 
+/**
+ * Trust band drives the *tone* of the reminder, not the math.
+ * - close: family / housemates / long friends → silent ledger, no chase
+ * - regular: classmates / coworkers → gentle nudge, escalates slowly
+ * - new: one-off / just met → upfront link, clear amount, no banter
+ *
+ * This replaces the brittle "4 culture templates" model. We don't classify
+ * cultures — we classify the relationship strength the user reports.
+ */
+export type TrustLevel = "close" | "regular" | "new";
+
 export interface Person {
   id: ID;
   name: string;
   emoji?: string;
+  /** Optional trust band. Defaults to "regular" when missing. */
+  trust?: TrustLevel;
 }
 
 export interface ReceiptItem {

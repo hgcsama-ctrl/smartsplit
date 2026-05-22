@@ -201,12 +201,14 @@ export default function Memory() {
     const amount = fmtIn(owed, ccy);
     const payRail = ccy === "CNY" ? "微信 / 支付宝(扫码我发你)" : "PayID 待支付";
     const row = entry!.perPerson.find((r) => r.personId === personId);
+    const person = state.squad.find((p) => p.id === personId);
     const text = buildReminderText({
       name,
       amountText: amount,
       title: entry!.title,
       payRail,
       remindCount: row?.remindCount ?? 0,
+      trust: person?.trust ?? "regular",
     });
 
     bumpReminder(personId);

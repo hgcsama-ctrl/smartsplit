@@ -5,7 +5,7 @@
  * the link sees the same snapshot in any chat app's in-app browser.
  * MVP is read-only sync; phase-2 would broadcast via WebSocket / Supabase.
  */
-import type { HistoryEntry, Person } from "./types";
+import type { HistoryEntry, Person, TrustLevel } from "./types";
 
 export interface StatusSnapshot {
   v: 1;
@@ -116,17 +116,60 @@ export interface ReminderInput {
   title: string;
   payRail: string;    // "PayID: 0412..." or "微信 / 支付宝"
   remindCount: number;
+  /** Relationship strength — drives tone, not amount. */
+  trust?: TrustLevel;
 }
 
-export function buildReminderText({ name, amountText, title, payRail, remindCount }: ReminderInput): string {
-  if (remindCount === 0) {
-    return `Hey ${name} 👋 just a heads-up — you owe ${amountText} for ${title}. ${payRail}. — SmartSplit`;
+/**
+ * Tone matrix:
+ *
+ *   trust \ remindCount    0 (first)       1 (nudge)       2+ (firm)
+ *   ─────────────────────────────────────────────────────────────────
+ *   close                  no-ask ledger   light heads-up  gentle ask
+ *   regular  (default)     friendly        nudge           firm
+ *   new                    upfront link    direct          direct +
+ *
+ * Math is identical across bands. Only the wording changes. This is what
+ * we mean by "the app does the asking, not the user" — and it's why we
+ * don't classify cultures, we classify the relationship the user reports.
+ */
+export function buildReminderText({
+  name,
+  amountText,
+  title,
+  payRail,
+  remindCount,
+  trust = "regular",
+}: ReminderInput): string {
+  const n = Math.min(remindCount, 2);
+
+  if (trust === "close") {
+    if (n === 0) return `Quiet ledger: ${name} — ${amountText} on the tab for ${title}. No rush, settle whenever. — SmartSplit`;
+    if (n === 1) return `Hey ${name} 👋 still ${amountText} on the tab from ${title}. ${payRail} when convenient.`;
+    return `${name} — ${amountText} still pending from ${title}. ${payRail} when you can — appreciate it.`;
   }
-  if (remindCount === 1) {
-    return `${name}, friendly nudge 🔔 still ${amountText} pending for ${title}. ${payRail} when you get a sec.`;
+
+  if (trust === "new") {
+    if (n === 0) return `Hi ${name}, your share of ${title} comes to ${amountText}. ${payRail}. Thanks — SmartSplit`;
+    if (n === 1) return `${name}, ${amountText} for ${title} still outstanding. ${payRail}.`;
+    return `${name} — final reminder: ${amountText} for ${title}. ${payRail}. — SmartSplit`;
   }
-  if (remindCount === 2) {
-    return `${name} — third time's the charm 😅 — ${amountText} for ${title} still outstanding. ${payRail}. Cheers.`;
-  }
-  return `Mate. ${amountText}. ${title}. ${payRail}. I know you've seen these. — SmartSplit`;
+
+  // regular
+  if (n === 0) return `Hey ${name} 👋 just a heads-up — you owe ${amountText} for ${title}. ${payRail}. — SmartSplit`;
+  if (n === 1) return `${name}, friendly nudge 🔔 still ${amountText} pending for ${title}. ${payRail} when you get a sec.`;
+  return `${name} — third time's the charm 😅 — ${amountText} for ${title} still outstanding. ${payRail}. Cheers.`;
 }
+
+/** UI helpers */
+export const TRUST_LABEL: Record<TrustLevel, string> = {
+  close: "Close · 🤝",
+  regular: "Regular · 👋",
+  new: "New · 🤔",
+};
+
+export const TRUST_HINT: Record<TrustLevel, string> = {
+  close: "Silent ledger. App won't chase.",
+  regular: "Gentle nudge. Escalates slowly.",
+  new: "Upfront link. Clear amount. No banter.",
+};

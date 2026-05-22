@@ -54,6 +54,7 @@ const T: Record<string, { en: string; zh: string }> = {
   "squad.add.placeholder":{ en: "Add a person…", zh: "添加成员…" },
   "squad.add.btn":        { en: "+ Add", zh: "+ 添加" },
   "squad.btn.next":       { en: "Next → Assign items to people", zh: "下一步 → 分配条目" },
+  "squad.trust.hint":     { en: "Tap the chip to set how the app asks for money back. Tone only — the maths is identical.", zh: "点标签设置 App 替你催收的语气。只改语气，不改金额。" },
 
   // Allocate
   "allocate.eyebrow":     { en: "Allocate", zh: "分账" },

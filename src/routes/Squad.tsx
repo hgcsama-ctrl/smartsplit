@@ -2,6 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore, newId } from "../lib/storage";
 import { useT } from "../lib/i18n";
+import { TRUST_LABEL, TRUST_HINT } from "../lib/sharing";
+import type { TrustLevel } from "../lib/types";
+
+const TRUST_ORDER: TrustLevel[] = ["close", "regular", "new"];
 
 export default function Squad() {
   const { state, update } = useStore();
@@ -21,6 +25,18 @@ export default function Squad() {
 
   function removePerson(id: string) {
     update((s) => ({ ...s, squad: s.squad.filter((p) => p.id !== id) }));
+  }
+
+  function cycleTrust(id: string) {
+    update((s) => ({
+      ...s,
+      squad: s.squad.map((p) => {
+        if (p.id !== id) return p;
+        const cur = p.trust ?? "regular";
+        const next = TRUST_ORDER[(TRUST_ORDER.indexOf(cur) + 1) % TRUST_ORDER.length];
+        return { ...p, trust: next };
+      }),
+    }));
   }
 
   if (!state.receipt) {
@@ -46,27 +62,59 @@ export default function Squad() {
       </section>
 
       <section>
-        <div className="row wrap" style={{ gap: 8 }}>
-          {state.squad.map((p) => (
-            <span key={p.id} className="person-chip on">
-              <span className="avatar">{p.emoji ?? p.name[0]}</span>
-              {p.name}
-              <button
-                aria-label={`Remove ${p.name}`}
-                onClick={() => removePerson(p.id)}
+        <p className="subtle" style={{ marginBottom: 8, fontSize: 12 }}>
+          {t("squad.trust.hint")}
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {state.squad.map((p) => {
+            const trust = p.trust ?? "regular";
+            return (
+              <div
+                key={p.id}
                 style={{
-                  background: "transparent",
-                  border: 0,
-                  color: "#fff",
-                  marginLeft: 4,
-                  padding: 0,
-                  fontSize: 14,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "10px 12px",
+                  borderRadius: 14,
+                  border: "1px solid var(--line)",
+                  background: "var(--paper)",
                 }}
               >
-                ×
-              </button>
-            </span>
-          ))}
+                <span className="avatar">{p.emoji ?? p.name[0]}</span>
+                <span style={{ flex: 1, fontWeight: 600 }}>{p.name}</span>
+                <button
+                  onClick={() => cycleTrust(p.id)}
+                  title={TRUST_HINT[trust]}
+                  style={{
+                    background: trust === "close" ? "var(--coral)" : trust === "new" ? "var(--navy)" : "var(--mint)",
+                    color: trust === "regular" ? "var(--navy)" : "#fff",
+                    border: 0,
+                    borderRadius: 999,
+                    padding: "6px 12px",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  {TRUST_LABEL[trust]}
+                </button>
+                <button
+                  aria-label={`Remove ${p.name}`}
+                  onClick={() => removePerson(p.id)}
+                  style={{
+                    background: "transparent",
+                    border: 0,
+                    color: "var(--muted)",
+                    fontSize: 18,
+                    cursor: "pointer",
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
         </div>
       </section>
 
